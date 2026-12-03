@@ -65,7 +65,8 @@ $TrustedDomainPatterns = @(
     '^https://.*\.prusa3d\.com/',
     '^https://.*\.kicad\.org/',
     '^https://bleyer\.org/',
-    '^https://.*\.pronterface\.com/'
+    '^https://.*\.pronterface\.com/',
+    '^https://media\.inkscape\.org/'
 )
 
 # Dangerous PowerShell Commands & Patterns for Static Code Analysis
@@ -141,21 +142,21 @@ foreach ($file in $manifests) {
     }
 
     # 2. Cryptographic Hash Enforcement
-    $hasHash = $false
-    if ($json.hash) {
-        $hasHash = $true
-        if ($json.hash -notmatch '^[a-fA-F0-9]{64}$|^sha512:[a-fA-F0-9]{128}$|^sha256:[a-fA-F0-9]{64}$') {
-            # Could be an array of hashes
-            if ($json.hash -isnot [array]) {
-                $warnings += "Hash does not match standard 64-char SHA256 or SHA512 format: $($json.hash)"
-            }
-        }
-    }
+    $allHashes = @()
+    if ($json.hash) { $allHashes += @($json.hash) }
     if ($json.architecture) {
         foreach ($arch in $json.architecture.PSObject.Properties) {
-            if ($arch.Value.hash) {
-                $hasHash = $true
-            }
+            if ($arch.Value.hash) { $allHashes += @($arch.Value.hash) }
+        }
+    }
+    $hasHash = ($allHashes.Count -gt 0)
+    foreach ($h in $allHashes) {
+        $hs = [string]$h
+        if ($hs -match '^sha1:[a-fA-F0-9]{40}$') {
+            $warnings += "Legacy SHA-1 digest used (prefer SHA-256/SHA-512 when upstream supports it): $hs"
+        }
+        elseif ($hs -notmatch '^[a-fA-F0-9]{64}$|^sha512:[a-fA-F0-9]{128}$|^sha256:[a-fA-F0-9]{64}$') {
+            $warnings += "Hash does not match standard 64-char SHA256 or SHA512 format: $hs"
         }
     }
     if (-not $hasHash) {

@@ -4,11 +4,19 @@
 #>
 
 param(
-    [string]$TargetDir = "D:\Antigravity\portable-packages",
+    [string]$TargetDir = "",
     [string]$ScoopAppsDir = "$env:USERPROFILE\scoop\apps"
 )
 
 $ErrorActionPreference = "Stop"
+
+if (-not $TargetDir) {
+    $TargetDir = Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) "portable-packages"
+}
+
+if (-not (Get-Command 7z -ErrorAction SilentlyContinue)) {
+    throw "7-Zip ('7z') is required in PATH to create portable archives."
+}
 
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host "   Exporting Installed Scoop Apps to Portable Archives   " -ForegroundColor Cyan
@@ -37,6 +45,9 @@ foreach ($app in $apps) {
 
     Write-Host "  -> Packaging [$appName] into portable zip..." -ForegroundColor Yellow
     7z a -tzip $targetZip "$currentPath\*" -mx=5 | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        throw "7-Zip failed while packaging '$appName' (exit code $LASTEXITCODE)."
+    }
     $zipItem = Get-Item $targetZip
     $mb = [math]::Round($zipItem.Length / 1MB, 2)
     Write-Host "     [+] Saved $targetZip ($mb MB)" -ForegroundColor Green

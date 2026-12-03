@@ -36,16 +36,6 @@ if (-not (Test-Path $BucketDir)) {
 }
 $BucketDir = (Resolve-Path -Path $BucketDir -ErrorAction Stop).ProviderPath
 
-
-if (-not (Test-Path $ConfigPath)) {
-    Write-Error "Config file not found at: $ConfigPath"
-    exit 1
-}
-
-if (-not (Test-Path $BucketDir)) {
-    New-Item -ItemType Directory -Path $BucketDir -Force | Out-Null
-}
-
 $config = Get-Content $ConfigPath -Raw | ConvertFrom-Json
 $upstreamBuckets = $config.upstream_buckets
 $trackedApps = $config.tracked_apps
@@ -73,19 +63,18 @@ $stats = [ordered]@{
 
 function Test-DownloadUrl {
     param ([string]$Url)
+    $response = $null
     try {
         $request = [System.Net.WebRequest]::Create($Url)
         $request.Method = "HEAD"
         $request.Timeout = 10000
         $request.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Scoop-Sync/1.0"
-        
         $response = $request.GetResponse()
         $statusCode = [int]$response.StatusCode
-        $response.Close()
-        
         return ($statusCode -ge 200 -and $statusCode -lt 400)
     }
     catch [System.Net.WebException] {
+        if ($response) { $response.Close(); $response = $null }
         # Some servers reject HEAD requests with 403/405, fallback to GET with byte range
         try {
             $request = [System.Net.WebRequest]::Create($Url)
@@ -95,7 +84,6 @@ function Test-DownloadUrl {
             $request.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Scoop-Sync/1.0"
             $response = $request.GetResponse()
             $statusCode = [int]$response.StatusCode
-            $response.Close()
             return ($statusCode -ge 200 -and $statusCode -lt 400)
         }
         catch {
@@ -107,14 +95,16 @@ function Test-DownloadUrl {
         Write-Warning "Unexpected error testing URL: $Url - $($_.Exception.Message)"
         return $false
     }
+    finally {
+        if ($response) { $response.Close() }
+    }
 }
 
 function Format-ScoopJson {
     param ([string]$RawJson)
-    # Formats JSON according to Scoop standards (4 spaces indent, unix line breaks, sorted order preserved)
-    # Using PowerShell ConvertFrom-Json / ConvertTo-Json
-    $obj = $RawJson | ConvertFrom-Json
-    return ($obj | ConvertTo-Json -Depth 20)
+    # Validate JSON and normalize to LF with single trailing newline without mangling indentation
+    $null = $RawJson | ConvertFrom-Json
+    return (($RawJson -replace "`r`n", "`n").TrimEnd("`n") + "`n")
 }
 
 foreach ($app in $trackedApps) {
@@ -122,7 +112,7 @@ foreach ($app in $trackedApps) {
     $sourceBucket = $app.source_bucket
     
     if ($sourceBucket -eq "custom") {
-        Write-Host "CUSTOM (Locally maintained)" -ForegroundColor Cyan
+        Write-Host "Processing [$name]... CUSTOM (Locally maintained)" -ForegroundColor Cyan
         $stats.UpToDate += "$name (Custom)"
         continue
     }
@@ -142,8 +132,8 @@ foreach ($app in $trackedApps) {
 
     # 1. Fetch upstream manifest
     $rawContent = $null
+    $wc = New-Object System.Net.WebClient
     try {
-        $wc = New-Object System.Net.WebClient
         $wc.Headers.Add("User-Agent", "Scoop-Apps-Sync/1.0")
         $rawContent = $wc.DownloadString($upstreamUrl)
     }
@@ -151,6 +141,9 @@ foreach ($app in $trackedApps) {
         Write-Host "FAILED (Fetch error: $($_.Exception.Message))" -ForegroundColor Red
         $stats.Failed += "$name (Fetch failed)"
         continue
+    }
+    finally {
+        $wc.Dispose()
     }
 
     # 2. Parse and validate JSON
@@ -217,10 +210,11 @@ foreach ($app in $trackedApps) {
         }
     }
 
-    # 5. Format & Save to bucket
+    # 5. Format & Save to bucket (UTF-8 without BOM)
     try {
         $formattedJson = Format-ScoopJson -RawJson $rawContent
-        [System.IO.File]::WriteAllText($targetPath, $formattedJson, [System.Text.Encoding]::UTF8)
+        $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+        [System.IO.File]::WriteAllText($targetPath, $formattedJson, $utf8NoBom)
         
         if ($isNew) {
             Write-Host "ADDED ($upstreamVersion)" -ForegroundColor Green
