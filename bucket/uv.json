@@ -1,68 +1,68 @@
-﻿{
-  "version": "0.13.12",
-  "description": "An extremely fast Python package installer and resolver, written in Rust.",
-  "homepage": "https://docs.astral.sh/uv/",
-  "license": "Apache-2.0|MIT",
-  "notes": [
-    "Scoop persists data since version 0.11.16. You may need to move data by yourself.",
-    "Before: '$env:APPDATA\\uv', '$env:LOCALAPPDATA\\uv'",
-    "After : '$persist_dir'"
-  ],
-  "architecture": {
-    "64bit": {
-      "url": "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-x86_64-pc-windows-msvc.zip",
-      "hash": "12c4aa5774d2924cbc8b9b7a6b351951f9dfc5d7f11995742ed558434114bd1d"
-    },
-    "32bit": {
-      "url": "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-i686-pc-windows-msvc.zip",
-      "hash": "5fa7d60af5e2bbb8e6e2ebae0bea351c3613125f63a71fadf5bd599eceed8d1d"
-    },
-    "arm64": {
-      "url": "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-aarch64-pc-windows-msvc.zip",
-      "hash": "7c824762c7e6b38f30b3284876b58aa891373e67b759f9b70e0dfc2b4d2e2765"
-    }
-  },
-  "installer": {
-    "script": [
-      "Add-Path -Path \"$persist_dir\\python\\shims\" -Global:$global -Force",
-      "Add-Path -Path \"$persist_dir\\tools\\shims\" -Global:$global -Force"
-    ]
-  },
-  "env_set": {
-    "UV_CACHE_DIR": "$persist_dir\\cache",
-    "UV_PYTHON_BIN_DIR": "$persist_dir\\python\\shims",
-    "UV_PYTHON_INSTALL_DIR": "$persist_dir\\python\\versions",
-    "UV_TOOL_BIN_DIR": "$persist_dir\\tools\\shims",
-    "UV_TOOL_DIR": "$persist_dir\\tools\\versions"
-  },
-  "bin": [
-    "uv.exe",
-    "uvx.exe",
-    "uvw.exe"
-  ],
-  "uninstaller": {
-    "script": [
-      "Remove-Path -Path \"$persist_dir\\tools\\shims\" -Global:$global -Force",
-      "Remove-Path -Path \"$persist_dir\\python\\shims\" -Global:$global -Force"
-    ]
-  },
-  "checkver": {
-    "github": "https://github.com/astral-sh/uv"
-  },
-  "autoupdate": {
+{
+    "version": "0.13.13",
+    "description": "An extremely fast Python package installer and resolver, written in Rust.",
+    "homepage": "https://docs.astral.sh/uv/",
+    "license": "Apache-2.0|MIT",
+    "notes": [
+        "Scoop persists data since version 0.11.16. You may need to move data by yourself.",
+        "Before: '$env:APPDATA\\uv', '$env:LOCALAPPDATA\\uv'",
+        "After : '$persist_dir'"
+    ],
     "architecture": {
-      "64bit": {
-        "url": "https://github.com/astral-sh/uv/releases/download/$version/uv-x86_64-pc-windows-msvc.zip"
-      },
-      "32bit": {
-        "url": "https://github.com/astral-sh/uv/releases/download/$version/uv-i686-pc-windows-msvc.zip"
-      },
-      "arm64": {
-        "url": "https://github.com/astral-sh/uv/releases/download/$version/uv-aarch64-pc-windows-msvc.zip"
-      }
+        "64bit": {
+            "url": "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-x86_64-pc-windows-msvc.zip",
+            "hash": "b656d0fee47bfac6d2656743c74131b248aaadcfa7359fa0b0c05b07d8ed576a"
+        },
+        "32bit": {
+            "url": "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-i686-pc-windows-msvc.zip",
+            "hash": "f8be9a4d1ed5bd928eada85dbffe75a8b4acbc080716a8f0e1f492d9e0607c39"
+        },
+        "arm64": {
+            "url": "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-aarch64-pc-windows-msvc.zip",
+            "hash": "c01879cbb34ff21add63abe9a3ff44ce164eebf630b559b9a0fc3776604a86b9"
+        }
     },
-    "hash": {
-      "url": "$url.sha256"
+    "installer": {
+        "script": [
+            "Add-Path -Path \"$persist_dir\\python\\shims\" -Global:$global -Force",
+            "Add-Path -Path \"$persist_dir\\tools\\shims\" -Global:$global -Force"
+        ]
+    },
+    "env_set": {
+        "UV_CACHE_DIR": "$persist_dir\\cache",
+        "UV_PYTHON_BIN_DIR": "$persist_dir\\python\\shims",
+        "UV_PYTHON_INSTALL_DIR": "$persist_dir\\python\\versions",
+        "UV_TOOL_BIN_DIR": "$persist_dir\\tools\\shims",
+        "UV_TOOL_DIR": "$persist_dir\\tools\\versions"
+    },
+    "bin": [
+        "uv.exe",
+        "uvx.exe",
+        "uvw.exe"
+    ],
+    "uninstaller": {
+        "script": [
+            "Remove-Path -Path \"$persist_dir\\tools\\shims\" -Global:$global -Force",
+            "Remove-Path -Path \"$persist_dir\\python\\shims\" -Global:$global -Force"
+        ]
+    },
+    "checkver": {
+        "github": "https://github.com/astral-sh/uv"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/astral-sh/uv/releases/download/$version/uv-x86_64-pc-windows-msvc.zip"
+            },
+            "32bit": {
+                "url": "https://github.com/astral-sh/uv/releases/download/$version/uv-i686-pc-windows-msvc.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/astral-sh/uv/releases/download/$version/uv-aarch64-pc-windows-msvc.zip"
+            }
+        },
+        "hash": {
+            "url": "$url.sha256"
+        }
     }
-  }
 }
