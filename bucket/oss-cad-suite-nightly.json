@@ -1,12 +1,12 @@
 {
-    "version": "2026-12-27",
+    "version": "2026-12-29",
     "description": "Open source digital design and verification tools. Includes tools for RTL synthesis, formal hardware verification, place & route, FPGA programming, and testing with support for HDLs like Verilog, Migen and Amaranth.",
     "homepage": "https://github.com/YosysHQ/oss-cad-suite-build",
     "license": "ISC",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-27/oss-cad-suite-windows-x64-20261227.tgz",
-            "hash": "d20e66824d8a1a640cf54fc8fa19aa60994e2946f094ad198574625d772fb9e5"
+            "url": "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-29/oss-cad-suite-windows-x64-20261229.tgz",
+            "hash": "386c98482c3e1a77838da2a20da15b9e2d5e7dc26754c66592d88492fa7128c3"
         }
     },
     "extract_dir": "oss-cad-suite",
